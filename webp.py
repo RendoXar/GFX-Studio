@@ -1,5 +1,5 @@
 # ==========================================================================
-# RENDOXAR HQ - WEBP CONVERTER TOOL (V3 MASTER EDITION)
+# RENDOXAR HQ - WEBP CONVERTER TOOL (V3.1 DYNAMIC SANDBOX)
 # ==========================================================================
 import os
 import time
@@ -29,21 +29,19 @@ def get_instant_key(valid_keys, default='1'):
             return default
 
 print("========================================")
-print(" Rendoxar HQ - WebP-Umwandler V3 MASTER ")
-print("   [+] INSTANT-KEYS & SMART SEARCH [+]  ")
+print(" Rendoxar HQ - WebP-Umwandler V3.1 DYNAMIC ")
+print("   [+] SELF-LOCKING SANDBOX ACTIVE [+]  ")
 print("========================================")
 
-# 1. Der ultimative Verzeichnis-Schutz (Whitelist)
-erlaubter_pfad = r"e:\007 python scripte\1- bilder umwandeln"
-aktueller_pfad = os.getcwd().lower()
+# 1. Dynamischer Verzeichnis-Schutz (Self-Locking Sandbox)
+# Ermittelt vollautomatisch den Ordner, in dem DIESE webp.py Datei liegt
+skript_ordner = os.path.dirname(os.path.abspath(__file__))
 
-if aktueller_pfad != erlaubter_pfad:
-    print("\n[!] ALARM: Falscher Arbeitsordner!")
-    print(f"[!] Du bist hier: {os.getcwd()}")
-    print(f"[!] Das Tool darf AUSSCHLIESSLICH hier ausgefuehrt werden:\n[!] {erlaubter_pfad}")
-    print("\n[!] Script wird aus Sicherheitsgruenden sofort blockiert.")
-    input("Druecke Enter zum Beenden...")
-    exit()
+# Erzwingt den Arbeitsordner rigoros auf das eigene Verzeichnis
+os.chdir(skript_ordner)
+
+print(f"\n[+] SCHUTZ-ZONE AKTIV: Skript ist gesperrt auf Standort:")
+print(f"[+] {skript_ordner}")
 
 # 2. Unterordner-Abfrage
 print("\n[?] Sollen Unterordner ebenfalls durchsucht werden? (j/n): ", end="", flush=True)
