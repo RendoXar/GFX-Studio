@@ -5,11 +5,11 @@ import {resolve,dirname,basename,extname,relative,isAbsolute,join,sep} from 'nod
 
 import {inspectMetadata,standardMetadataPresent} from './metadata.mjs';
 
-export const VERSION='1.1.0';
+export const VERSION='1.2.0';
 export const LIMITS=Object.freeze({bytes:64*1024*1024,pixels:80000000,edge:12000,batch:1000,profiles:20});
 const extensions=new Set(['.jpg','.jpeg','.png','.webp','.avif','.tif','.tiff','.gif']);
 const formats=new Set(['jpeg','png','webp','avif']);
-const modes=new Set(['inside','crop','pad']);
+const modes=new Set(['inside','crop','pad','adaptive']);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const bounded=(n,min,max,label)=>{if(!Number.isSafeInteger(n)||n<min||n>max)throw Error(label+' ungültig.');return n};
 const clamp=n=>Math.min(1,Math.max(0,Number(n)));
@@ -22,7 +22,7 @@ export function slug(value){
 }
 const preset=(name,width,height,mode='inside',quality=90)=>({name,width,height,mode,quality,format:'webp',lossless:false,keepMetadata:false,upscale:false,focusX:.5,focusY:.5,background:'#111820'});
 export const PRESETS=[
- preset('Home',960,499,'crop'),preset('Filmcover',800,1200,'crop',88),preset('Musikcover',800,800,'crop',88),
+ preset('Home',960,499,'adaptive'),preset('Filmcover',800,1200,'crop',88),preset('Musikcover',800,800,'crop',88),
  preset('News',1280,720,'crop'),preset('Artikel',1280,1280),preset('Galerie',2560,2560,'inside',86),
  preset('Hardware',720,360,'crop'),preset('Peripherie',720,440,'crop'),
  preset('Ultrawide',3440,1440,'crop'),preset('Full HD',1920,1080,'crop'),preset('4K',3840,2160,'crop')
@@ -96,7 +96,7 @@ export async function readSource(path){
 export function geometry(width,height,profile){
  const p=validateProfile(profile),scale=Math.min(p.width/width,p.height/height,p.upscale?Infinity:1);
  if(p.mode==='inside')return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
- if(p.mode==='pad')return {width:p.width,height:p.height};
+ if(p.mode==='pad'||p.mode==='adaptive')return {width:p.width,height:p.height};
  const ratio=p.width/p.height;
  const cw=Math.min(width,Math.max(1,Math.round(height*ratio))),ch=Math.min(height,Math.max(1,Math.round(width/ratio)));
  if(!p.upscale&&(cw<p.width||ch<p.height))throw Error('Für diesen exakten Zuschnitt ist das Original zu klein. Hochskalierung erlauben oder kleinere Größe wählen.');
@@ -107,6 +107,26 @@ export async function encode(source,profile){
  let pipeline=sharp(source.bytes,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).autoOrient();
  if(p.mode==='crop'){
   pipeline=pipeline.extract(g.crop).resize(g.width,g.height,{fit:'cover',position:'centre'});
+ }else if(p.mode==='adaptive'){
+  // Keep the entire sharp foreground. The soft decorative background may
+  // be enlarged independently; it never creates detail in the original.
+  const scale=Math.min(p.width/source.width,p.height/source.height,p.upscale?Infinity:1);
+  const w=Math.min(p.width,Math.max(1,Math.round(source.width*scale))),h=Math.min(p.height,Math.max(1,Math.round(source.height*scale)));
+  if(w===p.width&&h===p.height){
+   pipeline=pipeline.resize(w,h,{fit:'inside',withoutEnlargement:!p.upscale});
+  }else{
+   // Use a bounded low-resolution background to keep CPU/memory overhead low.
+   const bgScale=Math.min(1,640/Math.max(p.width,p.height));
+   const bw=Math.max(1,Math.round(p.width*bgScale)),bh=Math.max(1,Math.round(p.height*bgScale));
+   const soft=await pipeline.clone().resize(bw,bh,{fit:'cover',position:'centre'}).flatten({background:p.background})
+    .blur(Math.max(.3,Math.min(18,Math.min(bw,bh)*.035))).modulate({brightness:.48,saturation:.78}).png().toBuffer();
+   const fg=await pipeline.clone().resize(w,h,{fit:'inside',withoutEnlargement:!p.upscale}).png().toBuffer({resolveWithObject:true});
+   const bg=await sharp(soft,{limitInputPixels:LIMITS.pixels}).resize(p.width,p.height,{fit:'fill'}).png().toBuffer();
+   pipeline=sharp(bg,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).composite([{input:fg.data,left:Math.floor((p.width-fg.info.width)/2),top:Math.floor((p.height-fg.info.height)/2)}]);
+   // The synthetic canvas does not carry the source metadata. Do not silently
+   // claim that it can preserve it; the original archive remains untouched.
+   if(p.keepMetadata)throw Error('Adaptiver Hintergrund benötigt deaktivierte Option „Metadaten behalten“.');
+  }
  }else if(p.mode==='pad'){
   // Contain uses the requested canvas; when upscaling is off, calculate
   // the smaller inner box first and extend without inventing image pixels.

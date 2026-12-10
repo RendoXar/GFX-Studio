@@ -82,3 +82,21 @@ test('Links and junctions are rejected while canonical real paths work',async t=
  await assert.rejects(prepareWorkspace(join(link,'new-studio')),/Dateiverknüpfung/);
  assert.equal((await readSource(f)).width,20);
 });
+
+test('Adaptive background preserves complete foreground at exact output dimensions',async t=>{
+ const w=await fixture(t),f=join(w.src,'portrait.png');
+ const top=await img(80,60,'#ff0000'),bottom=await img(80,60,'#0000ff');
+ const original=await sharp({create:{width:80,height:120,channels:3,background:'#000'}}).composite([{input:top,left:0,top:0},{input:bottom,left:0,top:60}]).png().toBuffer();
+ await writeFile(f,original);const source=await readSource(f);
+ const profile=p('adaptive',240,120,'adaptive','png');
+ const result=await encode(source,profile),decoded=await sharp(result.data).removeAlpha().raw().toBuffer({resolveWithObject:true});
+ assert.equal(result.width,240);assert.equal(result.height,120);
+ const pixel=(x,y)=>[...decoded.data.subarray((y*240+x)*3,(y*240+x)*3+3)];
+ assert.deepEqual(pixel(120,5),[255,0,0]);assert.deepEqual(pixel(120,115),[0,0,255]);
+ assert.ok(pixel(5,5)[0]>0&&pixel(5,5)[0]<230);
+ assert.deepEqual(await readFile(f),original);
+ const preview=await previewImage(f,profile);assert.equal(preview.width,240);assert.equal(preview.size,result.size);
+ await assert.rejects(encode(source,{...profile,keepMetadata:true}),/Metadaten behalten/);
+ const same=await encode(source,p('same',80,120,'adaptive','png'));assert.deepEqual(await sharp(same.data).raw().toBuffer(),await sharp(original).raw().toBuffer());
+ const small=await encode(source,p('small',960,499,'adaptive','webp'));assert.equal(small.width,960);assert.equal(small.height,499);
+});

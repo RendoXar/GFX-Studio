@@ -101,7 +101,7 @@ function showEditor(){
  $('profile-name').value=p.name;$('width').value=p.width;$('height').value=p.height;
  for(const k of ['mode','format','background','quality'])$(k).value=p[k];
  for(const k of ['lossless','keepMetadata','upscale'])$(k).checked=!!p[k];
- $('quality-value').textContent=p.quality+'/100';$('focus').hidden=p.mode!=='crop';
+ $('quality-value').textContent=p.quality+'/100';$('focus').hidden=p.mode!=='crop';$('adaptive-note').hidden=p.mode!=='adaptive';
  const f=focusFor(p);$('focusX').value=Math.round(f.focusX*100);$('focusY').value=Math.round(f.focusY*100);
  $('quality').disabled=busy||p.format==='png'||(p.lossless&&['webp','avif'].includes(p.format));
  $('lossless').disabled=busy||!['webp','avif'].includes(p.format);
@@ -125,7 +125,7 @@ function updateProfile(key){
   }else aspectRatio=p.width/p.height;
  }else if(['lossless','keepMetadata','upscale'].includes(key))p[key]=$(key).checked;
  else p[key]=key==='quality'?Number($(key).value):$(key).value;
- $('quality-value').textContent=p.quality+'/100';$('focus').hidden=p.mode!=='crop';
+ $('quality-value').textContent=p.quality+'/100';$('focus').hidden=p.mode!=='crop';$('adaptive-note').hidden=p.mode!=='adaptive';
  $('quality').disabled=p.format==='png'||(p.lossless&&['webp','avif'].includes(p.format));$('lossless').disabled=!['webp','avif'].includes(p.format);
  showProfiles();void saveProfiles();schedule();
 }

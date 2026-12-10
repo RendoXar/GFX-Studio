@@ -1,6 +1,6 @@
 # RENDOXAR // GFX STUDIO
 
-**Desktop Studio · V1.1.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
+**Desktop Studio · V1.2.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
 
 ## Start unter Windows
 Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Repository in den gewünschten Programmordner klonen und `Start.cmd` starten. Beim ersten Start werden die festgelegten Abhängigkeiten installiert; die anschließende Verarbeitung ist offline. `Update.cmd` aktualisiert den Git-Checkout explizit, ohne persönliche Dateien zu löschen. `npm run build:win` erstellt einen portablen Windows-x64-Programmordner in `release/`; der gesamte Ordner muss erhalten bleiben.
@@ -8,7 +8,7 @@ Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Rep
 ## Arbeitsweise
 1. Bilder oder Ordner auswählen oder ins Importfeld ziehen. Unterordner optional.
 2. Ausgabeprofile hinzufügen (maximal 20). WebP, JPEG, PNG, AVIF; individuelle Pixelmaße, Qualität, verlustfrei bei WebP/AVIF, Metadaten optional, Seitenverhältnis-Sperre.
-3. Proportional, exakter Zuschnitt oder Hintergrundauffüllung wählen. Den Ausschnitt für jedes Bild und Profil mit horizontalem/vertikalem Regler bestimmen. Keine Hochskalierung ohne Zustimmung; zu kleine Originale können bei exaktem Zuschnitt eine Fehlermeldung auslösen.
+3. Proportional, exakter Zuschnitt, einfarbige Auffüllung oder adaptiven Hintergrund wählen. Adaptiv erhält das vollständige Motiv und füllt freie Fläche mit einer weichgezeichneten, abgedunkelten Bildkopie. Neue Home-Profile verwenden diesen Modus; gespeicherte Profile bleiben unverändert. Keine KI oder neue Abhängigkeit. Bei neu erzeugtem Hintergrund muss die Metadatenübernahme deaktiviert sein. Den Ausschnitt für jedes Bild und Profil mit horizontalem/vertikalem Regler bestimmen. Keine Hochskalierung ohne Zustimmung; zu kleine Originale können bei exaktem Zuschnitt eine Fehlermeldung auslösen.
 4. Vorher/Nachher vergleichen. Die Dateigröße wird aus der tatsächlich kodierten Ausgabe berechnet; die visuelle Vorschau ist eine verkleinerte Darstellung. Jede Ausgabe wird aus dem Original berechnet.
 5. Arbeitsordner wählen und starten. Pro Motiv wird ein eigener Ordner erstellt. Optional Originalkopie archivieren oder Original nach erfolgreicher Prüfung verschieben. Verschieben ist standardmäßig aus und erfordert pro Auftrag eine ausdrückliche Bestätigung.
 
