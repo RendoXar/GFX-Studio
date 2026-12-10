@@ -1,0 +1,27 @@
+{
+  "name": "rendoxar-gfx-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "description": "Local image conversion and export studio",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check engine/converter.mjs && node --check desktop/main.mjs && node --check desktop/preload.cjs && node --check desktop/ui.js",
+    "build:win": "node desktop/build.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "electron": "45.6.2",
+    "@electron/packager": "20.3.1"
+  },
+  "overrides": {
+    "minimatch@^11": "11.0.11"
+  }
+}
