@@ -35,10 +35,11 @@ async function refreshPreview(){
  try{
   const result=await api.preview(id,{...p,...focusFor(p)});
   if(rev!==revision||busy)return;
-  showCanvas('before',result.before);showCanvas('after',result.after);
+  showCanvas('before',result.before);showCanvas('after',result.after,result.error||'Keine Ausgabe');
   $('before-meta').textContent=result.sourceWidth+' × '+result.sourceHeight+' px';
-  $('after-meta').textContent=result.width+' × '+result.height+' px';
   $('original-size').textContent=fmt(result.sourceSize);$('output-size').textContent=fmt(result.size);
+  if(result.error){$('after-meta').textContent='';$('saving').textContent='–';$('preview-state').textContent='Ausgabe prüfen';message(result.error,true);return}
+  $('after-meta').textContent=result.width+' × '+result.height+' px';
   const saving=(1-result.size/result.sourceSize)*100;
   $('saving').textContent=(saving>0?'−':saving<0?'+':'')+Math.abs(saving).toFixed(1)+' %';$('saving').className=saving<0?'bad-text':'good-text';
   $('preview-state').textContent='Kodierte Ausgabe · Vorschau verkleinert';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import {mkdtemp,mkdir,writeFile,readFile,stat,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,stat,readdir,rm,symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {PRESETS,slug,geometry,validateProfile,readSource,encode,convertOne,previewImage,collectInputs,prepareWorkspace} from '../engine/converter.mjs';
@@ -71,4 +71,14 @@ test('Failure of any variant preserves source and removes only created outputs',
 test('Folder scan deduplicates and optionally includes children',async t=>{
  const w=await fixture(t),f=join(w.src,'one.png'),child=join(w.src,'nested');await mkdir(child);await writeFile(f,await img(20,20));await writeFile(join(child,'two.png'),await img(20,20));
  assert.equal((await collectInputs([w.src,f])).paths.length,1);assert.equal((await collectInputs([w.src,f],{recursive:true})).paths.length,2);
+});
+
+test('Links and junctions are rejected while canonical real paths work',async t=>{
+ const w=await fixture(t),f=join(w.src,'one.png');await writeFile(f,await img(20,20));
+ const link=join(w.root,'linked');
+ await symlink(w.src,link,process.platform==='win32'?'junction':'dir');
+ await assert.rejects(readSource(join(link,'one.png')),/Dateiverknüpfung/);
+ assert.equal((await collectInputs([link],{recursive:true})).paths.length,0);
+ await assert.rejects(prepareWorkspace(join(link,'new-studio')),/Dateiverknüpfung/);
+ assert.equal((await readSource(f)).width,20);
 });

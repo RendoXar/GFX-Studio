@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
 import {readFile,open,mkdir,lstat,realpath,readdir,unlink,rmdir} from 'node:fs/promises';
-import {resolve,basename,extname,relative,isAbsolute,join,sep} from 'node:path';
+import {resolve,dirname,basename,extname,relative,isAbsolute,join,sep} from 'node:path';
 
 export const VERSION='1.0.0';
 export const LIMITS=Object.freeze({bytes:64*1024*1024,pixels:80000000,edge:12000,batch:1000,profiles:20});
@@ -35,11 +35,20 @@ export function validateProfile(p){
  const focusX=Number.isFinite(p.focusX)?clamp(p.focusX):.5,focusY=Number.isFinite(p.focusY)?clamp(p.focusY):.5;
  return {name:slug(p.name),width,height,quality,format:p.format,mode:p.mode,background,focusX,focusY,lossless:p.lossless===true,keepMetadata:p.keepMetadata===true,upscale:p.upscale===true};
 }
+// Windows short paths can differ from realpath without involving a link.
+// Check actual ancestor entries instead of comparing their spelling.
+async function assertNoLinks(path,allowMissing=false){
+ let current=resolve(path);
+ for(;;){
+  try{const s=await lstat(current);if(s.isSymbolicLink())throw Error('Dateiverknüpfung nicht erlaubt: '+basename(current))}
+  catch(e){if(!allowMissing||e.code!=='ENOENT')throw e}
+  const parent=dirname(current);if(parent===current)break;current=parent;
+ }
+}
 async function ordinaryFile(path){
+ await assertNoLinks(path);
  const s=await lstat(path);
  if(!s.isFile()||s.isSymbolicLink())throw Error('Keine reguläre Bilddatei: '+basename(path));
- const actual=await realpath(path);
- if(!same(resolve(path),actual))throw Error('Dateiverknüpfungen werden nicht verarbeitet: '+basename(path));
  if(s.size<1||s.size>LIMITS.bytes)throw Error('Datei leer oder größer als 64 MiB.');
  return s;
 }
@@ -51,8 +60,8 @@ export async function collectInputs(paths,{recursive=false,exclude=[]}={}){
    if(typeof path!=='string'||!isAbsolute(path))throw Error('Absoluter Pfad erwartet.');
    const s=await lstat(path);
    if(s.isSymbolicLink())throw Error('Verknüpfung übersprungen.');
+   await assertNoLinks(path);
    const actual=await realpath(path);
-   if(!same(resolve(path),actual))throw Error('Verknüpfung übersprungen.');
    if(s.isDirectory()){
     if(depth>32||visited.has(actual))return;visited.add(actual);
     for(const entry of (await readdir(actual,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
@@ -71,6 +80,7 @@ export async function collectInputs(paths,{recursive=false,exclude=[]}={}){
  return {paths:out,errors,limitReached:out.length>=LIMITS.batch};
 }
 export async function readSource(path){
+ await ordinaryFile(path);path=await realpath(path);
  const before=await ordinaryFile(path),bytes=await readFile(path);
  if(bytes.length!==before.size||bytes.length>LIMITS.bytes)throw Error('Datei wurde während des Lesens verändert.');
  const after=await ordinaryFile(path);
@@ -119,10 +129,10 @@ export async function encode(source,profile){
 }
 export const outputName=(name,profile,result)=>slug(name)+'-'+slug(profile.name)+'-'+result.width+'x'+result.height+'.'+(result.format==='jpeg'?'jpg':result.format);
 async function checkedDir(path){
- await mkdir(path,{recursive:true});
+ await assertNoLinks(path,true);await mkdir(path,{recursive:true});await assertNoLinks(path);
  const s=await lstat(path);
- if(!s.isDirectory()||s.isSymbolicLink()||!same(resolve(path),await realpath(path)))throw Error('Unsicheres Zielverzeichnis: '+path);
- return path;
+ if(!s.isDirectory()||s.isSymbolicLink())throw Error('Unsicheres Zielverzeichnis: '+path);
+ return await realpath(path);
 }
 export async function prepareWorkspace(path){
  if(typeof path!=='string'||!isAbsolute(path))throw Error('Gültigen Arbeitsordner auswählen.');
@@ -140,7 +150,7 @@ async function reserve(workspace,name,archive){
  throw Error('Zu viele gleichnamige Motivordner.');
 }
 async function verifyFile(path,digest){
- const s=await lstat(path);
+ await assertNoLinks(path);const s=await lstat(path);
  if(!s.isFile()||s.isSymbolicLink()||hash(await readFile(path))!==digest)throw Error('Dateiprüfung fehlgeschlagen: '+basename(path));
 }
 async function writeExclusive(path,data,digest,created){
@@ -153,7 +163,7 @@ export async function convertOne(path,profiles,options){
  if(!Array.isArray(profiles)||!profiles.length||profiles.length>LIMITS.profiles)throw Error('1–20 Ausgabeprofile auswählen.');
  const ps=profiles.map(validateProfile);
  if(new Set(ps.map(p=>p.name)).size!==ps.length)throw Error('Profilnamen müssen eindeutig sein.');
- const source=await readSource(path),workspace=await prepareWorkspace(options.workspace);
+ const source=await readSource(path),workspace=await prepareWorkspace(options.workspace);path=source.path;
  const name=slug(options.name||basename(path,extname(path)));
  const move=options.move===true,archive=move||options.archive===true;
  if(move&&(within(workspace.originals,path)||within(workspace.exports,path)))throw Error('Originale und Exporte innerhalb der Sammlung werden nicht verschoben.');
@@ -188,7 +198,11 @@ export async function convertOne(path,profiles,options){
  }
 }
 export async function previewImage(path,profile){
- const source=await readSource(path),result=await encode(source,profile);
+ const source=await readSource(path);
  const thumb=async bytes=>'data:image/webp;base64,'+(await sharp(bytes,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).autoOrient().resize({width:900,height:700,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer()).toString('base64');
- return {before:await thumb(source.bytes),after:await thumb(result.data),sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size,width:result.width,height:result.height,size:result.size,geometry:geometry(source.width,source.height,profile)};
+ const before=await thumb(source.bytes),base={before,sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size};
+ try{
+  const result=await encode(source,profile);
+  return {...base,after:await thumb(result.data),width:result.width,height:result.height,size:result.size,geometry:geometry(source.width,source.height,profile)};
+ }catch(e){return {...base,error:e.message}}
 }

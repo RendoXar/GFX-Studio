@@ -1,4 +1,4 @@
-name: GFX Studio V1 verification
+name: GFX Studio V1 verification – Windows path fix
 on:
   push:
     branches:
