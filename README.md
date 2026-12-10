@@ -1,6 +1,6 @@
 # RENDOXAR // GFX STUDIO
 
-**Desktop Studio · V1.0.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
+**Desktop Studio · V1.1.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
 
 ## Start unter Windows
 Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Repository in den gewünschten Programmordner klonen und `Start.cmd` starten. Beim ersten Start werden die festgelegten Abhängigkeiten installiert; die anschließende Verarbeitung ist offline. `Update.cmd` aktualisiert den Git-Checkout explizit, ohne persönliche Dateien zu löschen. `npm run build:win` erstellt einen portablen Windows-x64-Programmordner in `release/`; der gesamte Ordner muss erhalten bleiben.
@@ -28,6 +28,9 @@ GFX RendoXar Studio/
 ```
 
 Der optionale Motivname gilt für das ausgewählte Bild. Sonst wird der Dateiname bereinigt. Kollidierende Namen erhalten -v002, -v003 usw. Keine vorhandene Datei wird überschrieben. Dateinamen verwenden die tatsächlichen Ausgabemaße, auch bei proportionaler Skalierung.
+
+## Metadaten-Analyse
+Die einklappbare Analyse vergleicht das Original mit der wirklich kodierten Ausgabe (nicht dem Vorschaubild). Erkannt werden EXIF, GPS-Hinweise, XMP, IPTC, Textfelder, Software-/Prompt-Hinweise und ICC-Profile. JPEG, PNG und WebP werden zusätzlich auf mögliche Herkunftscontainer geprüft. Dies ist keine C2PA-Signaturprüfung oder KI-Erkennung; andere Formate und pixelbasierte Wasserzeichen werden nicht auf Herkunft untersucht. Keine Rohwerte oder eingebetteten Texte gelangen in die Oberfläche. Die bisherige Metadatenoption bleibt unverändert; Standard ist Neukodierung ohne Übernahme gewöhnlicher Metadaten, Restbefunde werden angezeigt. Das Originalarchiv bleibt byteidentisch.
 
 ## Sicherheit
 - Statische Einzelbilder, max. 64 MiB / 80 Megapixel pro Eingabe, max. 12.000 px pro Ausgabeseite / 80 Megapixel, max. 1000 Bilder je Auftrag.

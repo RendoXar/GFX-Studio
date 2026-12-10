@@ -15,13 +15,32 @@ function save(patch){
 function saveProfiles(){return save({selectedProfiles:profiles.map(clone)})}
 function focusFor(p){return selected&&overrides[selected]?.[slug(p.name)]||{focusX:p.focusX??.5,focusY:p.focusY??.5}}
 function showCanvas(id,src,text){const canvas=$(id);canvas.replaceChildren();if(src){const img=node('img');img.src=src;img.alt=id==='before'?'Originalvorschau':'Ausgabevorschau';canvas.append(img)}else canvas.append(node('span',text))}
+function renderMetadata(before,after){
+ const root=$('metadata-report');root.replaceChildren();
+ if(!before){root.append(node('p','Noch kein Bild geprüft.','muted'));$('metadata-summary').textContent='Bild auswählen';return}
+ const rows=[['exif','EXIF'],['gps','GPS-Hinweis'],['xmp','XMP'],['iptc','IPTC'],['text','Text / Kommentare'],['software','Software-Hinweis'],['prompt','Prompt / Parameter'],['icc','ICC-Farbprofil'],['provenance','Herkunftscontainer (Hinweis)']];
+ const table=node('table');const head=node('tr');for(const v of ['Typ','Original','Ausgabe'])head.append(node('th',v));table.append(head);
+ for(const [key,label] of rows){
+  const row=node('tr');row.append(node('td',label));
+  for(const value of [before,after]){
+   const known=value&&(key!=='provenance'||value.provenanceChecked);
+   const found=known&&value[key];
+   row.append(node('td',!known?'Nicht geprüft':found?'Erkannt':'Nicht erkannt',found?'metadata-found':'muted'));
+  }
+  table.append(row);
+ }
+ root.append(table);
+ const fields=rows.filter(([k])=>k!=='icc'&&k!=='provenance');
+ const from=fields.filter(([k])=>before[k]).length,to=after?fields.filter(([k])=>after[k]).length:null;
+ $('metadata-summary').textContent=to===null?from+' erkannte Felder':from+' → '+to+' erkannte Felder';
+}
 function resetPreview(text='Bereit'){
- $('preview-state').textContent=text;showCanvas('before',null,'Bild auswählen');showCanvas('after',null,'Profil auswählen');
+ renderMetadata(null,null);$('preview-state').textContent=text;showCanvas('before',null,'Bild auswählen');showCanvas('after',null,'Profil auswählen');
  for(const id of ['before-meta','after-meta'])$(id).textContent='';
  for(const id of ['original-size','output-size','saving'])$(id).textContent='–';
 }
 function schedule(){
- revision++;previewAgain=true;clearTimeout(timer);
+ revision++;previewAgain=true;clearTimeout(timer);renderMetadata(null,null);
  if(busy)return;
  timer=setTimeout(()=>void refreshPreview(),180);
 }
@@ -35,7 +54,7 @@ async function refreshPreview(){
  try{
   const result=await api.preview(id,{...p,...focusFor(p)});
   if(rev!==revision||busy)return;
-  showCanvas('before',result.before);showCanvas('after',result.after,result.error||'Keine Ausgabe');
+  showCanvas('before',result.before);showCanvas('after',result.after,result.error||'Keine Ausgabe');renderMetadata(result.sourceMetadata,result.outputMetadata);
   $('before-meta').textContent=result.sourceWidth+' × '+result.sourceHeight+' px';
   $('original-size').textContent=fmt(result.sourceSize);$('output-size').textContent=fmt(result.size);
   if(result.error){$('after-meta').textContent='';$('saving').textContent='–';$('preview-state').textContent='Ausgabe prüfen';message(result.error,true);return}
@@ -124,7 +143,7 @@ function renderResults(r){
  const root=$('results');root.replaceChildren();
  for(const x of r.results){
   const result=node('div',undefined,'result');result.append(node('strong',x.name));
-  for(const out of x.outputs)result.append(node('small',out.name+' · '+fmt(out.size)));
+  for(const out of x.outputs){result.append(node('small',out.name+' · '+fmt(out.size)));if(out.metadata)result.append(node('small',out.metadataRemaining?'Metadaten erkannt'+(out.metadataRequested?' (Beibehalten gewählt)':' – Ausgabe prüfen'):'Keine üblichen Metadaten erkannt',out.metadataRemaining&&!out.metadataRequested?'bad-text':'muted'));}
   if(x.archivePath)result.append(node('small',x.moved?'Original verschoben und geprüft':'Originalkopie geprüft'));
   if(x.warning)result.append(node('small',x.warning,'bad-text'));
   root.append(result);

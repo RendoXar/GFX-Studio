@@ -3,7 +3,9 @@ import {createHash} from 'node:crypto';
 import {readFile,open,mkdir,lstat,realpath,readdir,unlink,rmdir} from 'node:fs/promises';
 import {resolve,dirname,basename,extname,relative,isAbsolute,join,sep} from 'node:path';
 
-export const VERSION='1.0.0';
+import {inspectMetadata,standardMetadataPresent} from './metadata.mjs';
+
+export const VERSION='1.1.0';
 export const LIMITS=Object.freeze({bytes:64*1024*1024,pixels:80000000,edge:12000,batch:1000,profiles:20});
 const extensions=new Set(['.jpg','.jpeg','.png','.webp','.avif','.tif','.tiff','.gif']);
 const formats=new Set(['jpeg','png','webp','avif']);
@@ -125,7 +127,8 @@ export async function encode(source,profile){
  if(m.format!==targetFormat||m.width!==info.width||m.height!==info.height||(m.pages??1)!==1)throw Error('Ausgabedatei konnte nicht verifiziert werden.');
  // Force decoding, not merely a header check.
  await sharp(data,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).resize({width:64,height:64,fit:'inside',withoutEnlargement:true}).raw().toBuffer();
- return {data,width:info.width,height:info.height,size:data.length,format:p.format,digest:hash(data)};
+ const metadata=inspectMetadata(data,m);
+ return {data,width:info.width,height:info.height,size:data.length,format:p.format,digest:hash(data),metadata};
 }
 export const outputName=(name,profile,result)=>slug(name)+'-'+slug(profile.name)+'-'+result.width+'x'+result.height+'.'+(result.format==='jpeg'?'jpg':result.format);
 async function checkedDir(path){
@@ -174,7 +177,7 @@ export async function convertOne(path,profiles,options){
   for(const p of ps){
    const result=await encode(source,p),dest=join(target.out,outputName(target.group,p,result));
    await writeExclusive(dest,result.data,result.digest,created);
-   outputs.push({path:dest,name:basename(dest),width:result.width,height:result.height,size:result.size,digest:result.digest});
+   outputs.push({path:dest,name:basename(dest),width:result.width,height:result.height,size:result.size,digest:result.digest,metadata:result.metadata,metadataRequested:p.keepMetadata,metadataRemaining:standardMetadataPresent(result.metadata)});
   }
   if(archive){
    archivePath=join(target.orig,target.group+'-original'+extname(path).toLowerCase());
@@ -200,9 +203,9 @@ export async function convertOne(path,profiles,options){
 export async function previewImage(path,profile){
  const source=await readSource(path);
  const thumb=async bytes=>'data:image/webp;base64,'+(await sharp(bytes,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).autoOrient().resize({width:900,height:700,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer()).toString('base64');
- const before=await thumb(source.bytes),base={before,sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size};
+ const before=await thumb(source.bytes),base={before,sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size,sourceMetadata:inspectMetadata(source.bytes,source.meta)};
  try{
   const result=await encode(source,profile);
-  return {...base,after:await thumb(result.data),width:result.width,height:result.height,size:result.size,geometry:geometry(source.width,source.height,profile)};
+  return {...base,after:await thumb(result.data),width:result.width,height:result.height,size:result.size,outputMetadata:result.metadata,geometry:geometry(source.width,source.height,profile)};
  }catch(e){return {...base,error:e.message}}
 }
