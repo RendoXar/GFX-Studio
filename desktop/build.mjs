@@ -1,10 +1,27 @@
 import {packager} from '@electron/packager';
-import {resolve,dirname} from 'node:path';
+import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const output=await packager({
- dir:root,name:'RendoXar GFX Studio',platform:'win32',arch:'x64',electronVersion:'45.6.2',
- out:resolve(root,'release'),overwrite:true,asar:false,prune:true,
- ignore:p=>p!==''&&!/^[/\\](?:engine|desktop|node_modules)(?:[/\\]|$)|^[/\\]package(?:-lock)?\.json$/.test(p)
-});
-console.log(output.join('\n'));
+import {mkdtemp,cp,rm,readFile,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),temp=await mkdtemp(join(tmpdir(),'rx-gfx-package-'));
+try{
+ // Never package the user's workspace, archives, or export folders.
+ for(const name of ['desktop','engine'])await cp(join(root,name),join(temp,name),{recursive:true});
+ const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
+ delete pkg.devDependencies;delete pkg.overrides;delete pkg.scripts;pkg.productName='RendoXar GFX Studio';
+ await writeFile(join(temp,'package.json'),JSON.stringify(pkg,null,2));
+ // Copy only the installed production dependency graph (including native optional packages).
+ const seen=new Set();
+ async function dependency(name,optional=false){
+  if(seen.has(name))return;
+  const source=join(root,'node_modules',name);
+  let p;try{p=JSON.parse(await readFile(join(source,'package.json'),'utf8'))}catch(e){if(optional&&e.code==='ENOENT')return;throw e}
+  seen.add(name);
+  await cp(source,join(temp,'node_modules',name),{recursive:true});
+  for(const key of Object.keys(p.dependencies??{}))await dependency(key);
+  for(const key of Object.keys(p.optionalDependencies??{}))await dependency(key,true);
+ }
+ await dependency('sharp');
+ const output=await packager({dir:temp,name:'RendoXar GFX Studio',platform:'win32',arch:'x64',electronVersion:'45.6.2',out:resolve(root,'release'),overwrite:true,asar:false,prune:false});
+ console.log(output.join('\n'));
+}finally{await rm(temp,{recursive:true,force:true})}

@@ -32,7 +32,7 @@ function register(name,fn){
 const idle=()=>{if(busy)throw Error('Konvertierung läuft bereits.')};
 async function add(paths){
  idle();if(!Array.isArray(paths)||paths.length>LIMITS.batch)throw Error('Zu viele Eingabepfade.');
- const result=await collectInputs(paths,{recursive:settings.recursive});
+ const result=await collectInputs(paths,{recursive:settings.recursive,exclude:[join(settings.workspace,'01 - Originals'),join(settings.workspace,'02 - Export')]});
  const known=new Set([...inputs.values()].map(x=>x.path));
  for(const path of result.paths){
   if(inputs.size>=LIMITS.batch)break;

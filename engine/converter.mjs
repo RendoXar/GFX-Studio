@@ -1,8 +1,7 @@
 import sharp from 'sharp';
-import {createHash,randomUUID} from 'node:crypto';
-import {constants} from 'node:fs';
-import {readFile,writeFile,mkdir,lstat,realpath,readdir,copyFile,unlink,rmdir,stat} from 'node:fs/promises';
-import {resolve,dirname,basename,extname,relative,isAbsolute,join,sep} from 'node:path';
+import {createHash} from 'node:crypto';
+import {readFile,open,mkdir,lstat,realpath,readdir,unlink,rmdir} from 'node:fs/promises';
+import {resolve,basename,extname,relative,isAbsolute,join,sep} from 'node:path';
 
 export const VERSION='1.0.0';
 export const LIMITS=Object.freeze({bytes:64*1024*1024,pixels:80000000,edge:12000,batch:1000,profiles:20});
@@ -44,7 +43,7 @@ async function ordinaryFile(path){
  if(s.size<1||s.size>LIMITS.bytes)throw Error('Datei leer oder größer als 64 MiB.');
  return s;
 }
-export async function collectInputs(paths,{recursive=false}={}){
+export async function collectInputs(paths,{recursive=false,exclude=[]}={}){
  const out=[],seen=new Set(),visited=new Set(),errors=[];
  async function visit(path,depth=0){
   if(out.length>=LIMITS.batch)return;
@@ -59,7 +58,7 @@ export async function collectInputs(paths,{recursive=false}={}){
     for(const entry of (await readdir(actual,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){
      if(out.length>=LIMITS.batch)break;
      if(entry.isSymbolicLink()||entry.name.startsWith('.'))continue;
-     if(entry.isDirectory()&&!recursive)continue;
+     if(entry.isDirectory()&&(!recursive||exclude.some(p=>same(p,join(actual,entry.name)))))continue;
      await visit(join(actual,entry.name),depth+1);
     }
    }else if(s.isFile()&&extensions.has(extname(path).toLowerCase())){
@@ -95,7 +94,7 @@ export async function encode(source,profile){
  const p=validateProfile(profile),g=geometry(source.width,source.height,p);
  let pipeline=sharp(source.bytes,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).autoOrient();
  if(p.mode==='crop'){
-  pipeline=pipeline.extract(g.crop).resize(g.width,g.height,{fit:'fill'});
+  pipeline=pipeline.extract(g.crop).resize(g.width,g.height,{fit:'cover',position:'centre'});
  }else if(p.mode==='pad'){
   // Contain uses the requested canvas; when upscaling is off, calculate
   // the smaller inner box first and extend without inventing image pixels.
@@ -144,8 +143,10 @@ async function verifyFile(path,digest){
  const s=await lstat(path);
  if(!s.isFile()||s.isSymbolicLink()||hash(await readFile(path))!==digest)throw Error('Dateiprüfung fehlgeschlagen: '+basename(path));
 }
-async function writeExclusive(path,data,digest){
- await writeFile(path,data,{flag:'wx'});
+async function writeExclusive(path,data,digest,created){
+ const fd=await open(path,'wx');
+ created.push(path);
+ try{await fd.writeFile(data);await fd.sync()}finally{await fd.close()}
  await verifyFile(path,digest);
 }
 export async function convertOne(path,profiles,options){
@@ -162,14 +163,12 @@ export async function convertOne(path,profiles,options){
   // Write into an exclusively reserved group. Never replace an existing file.
   for(const p of ps){
    const result=await encode(source,p),dest=join(target.out,outputName(target.group,p,result));
-   await writeFile(dest,result.data,{flag:'wx'});created.push(dest);
-   await verifyFile(dest,result.digest);
+   await writeExclusive(dest,result.data,result.digest,created);
    outputs.push({path:dest,name:basename(dest),width:result.width,height:result.height,size:result.size,digest:result.digest});
   }
   if(archive){
    archivePath=join(target.orig,target.group+'-original'+extname(path).toLowerCase());
-   await writeFile(archivePath,source.bytes,{flag:'wx'});created.push(archivePath);
-   await verifyFile(archivePath,source.digest);
+   await writeExclusive(archivePath,source.bytes,source.digest,created);
   }
   // Outputs and archived bytes are now verified. If moving fails, keep both.
   committed=true;

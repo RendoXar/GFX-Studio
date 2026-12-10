@@ -98,7 +98,7 @@ function updateProfile(key){
   const old=slug(p.name);p.name=slug($(key).value);$(key).value=p.name;
   for(const row of Object.values(overrides))if(row[old]){row[p.name]=row[old];if(old!==p.name)delete row[old]}
  }else if(key==='width'||key==='height'){
-  const val=Number($(key).value);if(!Number.isSafeInteger(val)||val<1||val>12000){message('Pixelgröße: 1–12000.',true);return}
+  const val=Number($(key).value);if(!Number.isSafeInteger(val)||val<1||val>12000){$(key).value=p[key];message('Pixelgröße: 1–12000.',true);return}
   p[key]=val;if($('aspect').checked){
    const other=key==='width'?'height':'width',n=key==='width'?val/aspectRatio:val*aspectRatio;
    p[other]=Math.max(1,Math.min(12000,Math.round(n)));$(other).value=p[other];
