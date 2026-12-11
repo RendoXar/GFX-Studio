@@ -16,7 +16,7 @@ async function run(){
  await writeFile(file,await sharp({create:{width:832,height:1248,channels:3,background:'#000'}}).composite([{input:red,left:0,top:0},{input:blue,left:0,top:624}]).png().toBuffer());
  const home={...PRESETS[0],name:'home',mode:'crop',upscale:true},film={...PRESETS[1],name:'filmcover',mode:'crop'};
  let last=null,request=null;
- ipcMain.handle('test:state',()=>({version:'1.3.0',settings:{workspace:root,move:false,archive:false,recursive:false,profiles:[],selectedProfiles:[home,film]},presets:PRESETS,items:[{id:'a',path:file,name:'poster.png'},{id:'b',path:file,name:'second.png'}]}));
+ ipcMain.handle('test:state',()=>({version:'1.4.0',settings:{language:'de',workspace:root,move:false,archive:false,recursive:false,profiles:[],selectedProfiles:[home,film]},presets:PRESETS,items:[{id:'a',path:file,name:'poster.png'},{id:'b',path:file,name:'second.png'}]}));
  ipcMain.handle('test:preview',async(_e,id,p)=>{last={id,p};return previewImage(file,p)});
  ipcMain.handle('test:run',(_e,c)=>{request=c;return {results:[],errors:[],items:[]}});
  win=new BrowserWindow({width:1480,height:940,show:false,webPreferences:{preload:resolve(import.meta.dirname,'renderer-preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false}});
@@ -24,6 +24,11 @@ async function run(){
  await win.loadFile(resolve(import.meta.dirname,'../desktop/index.html'));
  async function waitFor(s){for(let i=0;i<100;i++){if(await js(s))return;await sleep(100)}throw Error('Timed out: '+s)}
  await waitFor("document.querySelector('.crop-frame') && !document.getElementById('run').disabled");
+ await js("document.getElementById('language').value='en';document.getElementById('language').dispatchEvent(new Event('change'))");
+ await waitFor("document.documentElement.lang==='en' && document.getElementById('run').textContent==='START CONVERSION' && !document.getElementById('run').disabled");
+ assert.equal(await js("document.querySelector('#mode option[value=crop]').textContent"),'Exact crop');
+ await js("document.getElementById('language').value='de';document.getElementById('language').dispatchEvent(new Event('change'))");
+ await waitFor("document.documentElement.lang==='de' && document.getElementById('run').textContent==='KONVERTIERUNG STARTEN' && !document.getElementById('run').disabled");
  assert.equal(await js("document.querySelectorAll('input[type=range]').length"),1);
  const first=await js("Number(document.querySelector('.crop-frame').getAttribute('y'))");assert.equal(first,408);
  // Dispatch pointer events in the real SVG coordinate system; emulate pointer capture

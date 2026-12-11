@@ -2,7 +2,7 @@
 // Portable code-only update. No application data is opened or modified.
 const fs=require('node:fs'),path=require('node:path');
 const {spawnSync}=require('node:child_process'),{createHash}=require('node:crypto');
-const REMOTE='https://github.com/RendoXar/Python-Umwandler.git';
+const REMOTE='https://github.com/RendoXar/GFX-Studio.git';
 const NAME='rendoxar-gfx-studio',EXE='RendoXar GFX Studio.exe',MANIFEST='update-runtime.json';
 const sha=(b,algorithm='sha256')=>createHash(algorithm).update(b).digest('hex');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));

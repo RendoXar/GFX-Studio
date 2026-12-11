@@ -3,17 +3,21 @@ import {resolve,dirname,join,basename,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
+import './i18n.js';
 import {PRESETS,LIMITS,VERSION,validateProfile,collectInputs,prepareWorkspace,convertOne,previewImage} from '../engine/converter.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
 const root=app.isPackaged?dirname(process.execPath):resolve(here,'..');
 const settingsPath=()=>join(app.getPath('userData'),'settings.json');
-let win=null,settings={workspace:root,move:false,recursive:false,profiles:[],selectedProfiles:[],archive:false},busy=false,previewBusy=false,cancel=false;
+let win=null,settings={workspace:root,move:false,recursive:false,profiles:[],selectedProfiles:[],archive:false,language:'en'},busy=false,previewBusy=false,cancel=false;
 const inputs=new Map();
+const t=value=>GFX_I18N.translate(value,settings.language);
 async function loadSettings(){
+ settings.language=GFX_I18N.normalize(app.getLocale());
  try{
   const s=JSON.parse(await readFile(settingsPath(),'utf8'));
   if(typeof s.workspace==='string'&&isAbsolute(s.workspace))settings.workspace=s.workspace;
+  if(s.language==='de'||s.language==='en')settings.language=s.language;
   settings.move=s.move===true;settings.archive=s.archive===true;settings.recursive=s.recursive===true;
   if(Array.isArray(s.profiles))settings.profiles=s.profiles.slice(0,100).map(validateProfile);
   if(Array.isArray(s.selectedProfiles))settings.selectedProfiles=s.selectedProfiles.slice(0,LIMITS.profiles).map(validateProfile);
@@ -44,7 +48,7 @@ register('state',()=>({version:VERSION,settings,presets:PRESETS,limits:LIMITS,it
 register('choose',async kind=>{
  idle();
  const props=kind==='folder'?['openDirectory']:['openFile','multiSelections'];
- const result=await dialog.showOpenDialog(win,{properties:props,...(kind==='folder'?{}:{filters:[{name:'Bilddateien',extensions:['png','jpg','jpeg','webp','avif','tif','tiff','gif']}]})});
+ const result=await dialog.showOpenDialog(win,{properties:props,...(kind==='folder'?{}:{filters:[{name:t('Bilddateien'),extensions:['png','jpg','jpeg','webp','avif','tif','tiff','gif']}]})});
  return result.canceled?{items:[...inputs.values()],errors:[]}:add(result.filePaths);
 });
 register('drop',add);
@@ -57,6 +61,7 @@ register('workspace',async()=>{
 });
 register('settings',async patch=>{
  idle();
+ if(patch.language==='de'||patch.language==='en')settings.language=patch.language;
  for(const key of ['move','archive','recursive'])if(typeof patch[key]==='boolean')settings[key]=patch[key];
  if(Array.isArray(patch.profiles))settings.profiles=patch.profiles.slice(0,100).map(validateProfile);
  if(Array.isArray(patch.selectedProfiles))settings.selectedProfiles=patch.selectedProfiles.slice(0,LIMITS.profiles).map(validateProfile);
@@ -80,7 +85,7 @@ register('run',async config=>{
  const profiles=config.profiles.map(validateProfile);
  const move=config.move===true,archive=config.archive===true;
  if(move){
-  const confirm=await dialog.showMessageBox(win,{type:'warning',buttons:['Abbrechen','Originale nach Prüfung verschieben'],defaultId:0,cancelId:0,title:'Originaldateien verschieben?',message:inputs.size+' ausgewählte Originale werden nach erfolgreicher Ausgabe bytegenau archiviert.',detail:'Erst nach Prüfung aller Ausgaben und der Archivkopie wird die jeweilige Quelldatei am bisherigen Ort entfernt. Bei Fehler bleibt sie erhalten.'});
+  const confirm=await dialog.showMessageBox(win,{type:'warning',buttons:[t('Abbrechen'),t('Originale nach Prüfung verschieben')],defaultId:0,cancelId:0,title:t('Originaldateien verschieben?'),message:inputs.size+' '+t('ausgewählte Originale werden nach erfolgreicher Ausgabe bytegenau archiviert.'),detail:t('Erst nach Prüfung aller Ausgaben und der Archivkopie wird die jeweilige Quelldatei am bisherigen Ort entfernt. Bei Fehler bleibt sie erhalten.')});
   if(confirm.response!==1)return {results:[],errors:[],cancelled:true};
  }
  busy=true;cancel=false;const results=[],errors=[],items=[...inputs.values()];
