@@ -49,4 +49,5 @@ async function run(){
  assert.equal(request.overrides.a.home.focusY,1);assert.equal(request.profiles.length,2);
  console.log('RENDERER SMOKE PASSED: real DOM, SVG coordinates, synthetic drag, per-image/profile state, contextual fields and run payload');
 }
-try{await run();win?.destroy();await rm(root,{recursive:true,force:true});app.exit(0)}catch(e){console.error(e);win?.destroy();if(root)await rm(root,{recursive:true,force:true}).catch(()=>{});app.exit(1)}
+// Do not block Electron's ESM entry evaluation on the ready event.
+void run().then(async()=>{win?.destroy();await rm(root,{recursive:true,force:true});app.exit(0)}).catch(async e=>{console.error(e);win?.destroy();if(root)await rm(root,{recursive:true,force:true}).catch(()=>{});app.exit(1)});

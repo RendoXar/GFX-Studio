@@ -1,4 +1,4 @@
-name: GFX Studio 1.3.0 verification - preview synchronization
+name: GFX Studio 1.3.0 verification - Electron ESM startup
 on:
   push:
     branches:
