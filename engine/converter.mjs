@@ -5,7 +5,7 @@ import {resolve,dirname,basename,extname,relative,isAbsolute,join,sep} from 'nod
 
 import {inspectMetadata,standardMetadataPresent} from './metadata.mjs';
 
-export const VERSION='1.2.0';
+export const VERSION='1.2.1';
 export const LIMITS=Object.freeze({bytes:64*1024*1024,pixels:80000000,edge:12000,batch:1000,profiles:20});
 const extensions=new Set(['.jpg','.jpeg','.png','.webp','.avif','.tif','.tiff','.gif']);
 const formats=new Set(['jpeg','png','webp','avif']);

@@ -1,6 +1,6 @@
 # RENDOXAR // GFX STUDIO
 
-**Desktop Studio · V1.2.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
+**Desktop Studio · V1.2.1** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
 
 ## Start unter Windows
 Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Repository in den gewünschten Programmordner klonen und `Start.cmd` starten. Beim ersten Start werden die festgelegten Abhängigkeiten installiert; die anschließende Verarbeitung ist offline. `Update.cmd` aktualisiert den Git-Checkout explizit, ohne persönliche Dateien zu löschen. `npm run build:win` erstellt einen portablen Windows-x64-Programmordner in `release/`; der gesamte Ordner muss erhalten bleiben.
@@ -46,3 +46,6 @@ Die einklappbare Analyse vergleicht das Original mit der wirklich kodierten Ausg
 
 ## Lizenz
 Copyright RendoXar. Die öffentliche Quellcode-Lizenz ist noch nicht festgelegt. Die Abhängigkeiten behalten ihre jeweiligen Lizenzen.
+
+## V1.2.1
+Dezenter, innenliegender neutraler Fokusindikator statt des doppelten cyanfarbenen Außenrahmens. Tastaturfokus bleibt sichtbar; Bildverarbeitung und Profile unverändert.
