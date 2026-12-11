@@ -42,7 +42,7 @@ function showCrop(result,id,p){
  const sw=result.sourceWidth,sh=result.sourceHeight;
  const svg=svgNode('svg',{class:'crop-overlay',viewBox:'0 0 '+sw+' '+sh,preserveAspectRatio:'xMidYMid meet',tabindex:'0',role:'group','aria-label':'Bildausschnitt verschieben, auch mit Pfeiltasten'});
  const mask=svgNode('path',{'fill-rule':'evenodd',class:'crop-mask'}),frame=svgNode('rect',{width:g.width,height:g.height,class:'crop-frame','vector-effect':'non-scaling-stroke'});
- svg.append(mask,frame);$('before').append(svg);
+ svg.append(svgNode('rect',{width:sw,height:sh,fill:'transparent','pointer-events':'all'}),mask,frame);$('before').append(svg);
  cropView={id,profile:slug(p.name),sw,sh,cw:g.width,ch:g.height,svg,mask,frame};
  $('crop-tools').hidden=false;paintCrop();
  const point=ev=>{const m=svg.getScreenCTM();return m?new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse()):null};

@@ -1,4 +1,5 @@
 import {packager} from '@electron/packager';
+import updater from './update.cjs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mkdtemp,cp,rm,readFile,writeFile} from 'node:fs/promises';
@@ -8,8 +9,9 @@ try{
  // Never package the user's workspace, archives, or export folders.
  for(const name of ['desktop','engine'])await cp(join(root,name),join(temp,name),{recursive:true});
  const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
- delete pkg.devDependencies;delete pkg.overrides;delete pkg.scripts;pkg.productName='RendoXar GFX Studio';
- await writeFile(join(temp,'package.json'),JSON.stringify(pkg,null,2));
+ const runtime=updater.runtimeFor(pkg);
+ await writeFile(join(temp,'package.json'),JSON.stringify(updater.packagedPackage(pkg),null,2));
+ updater.createManifest(temp,runtime);
  // Copy only the installed production dependency graph (including native optional packages).
  const seen=new Set();
  async function dependency(name,optional=false){
@@ -23,5 +25,6 @@ try{
  }
  await dependency('sharp');
  const output=await packager({dir:temp,name:'RendoXar GFX Studio',platform:'win32',arch:'x64',electronVersion:'45.6.2',out:resolve(root,'release'),overwrite:true,asar:false,prune:false});
+ for(const dir of output)await cp(join(root,'Update.cmd'),join(dir,'Update.cmd'));
  console.log(output.join('\n'));
 }finally{await rm(temp,{recursive:true,force:true})}

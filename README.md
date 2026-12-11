@@ -3,7 +3,7 @@
 **Desktop Studio · V1.3.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
 
 ## Start unter Windows
-Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Repository in den gewünschten Programmordner klonen und `Start.cmd` starten. Beim ersten Start werden die festgelegten Abhängigkeiten installiert; die anschließende Verarbeitung ist offline. `Update.cmd` aktualisiert den Git-Checkout explizit, ohne persönliche Dateien zu löschen. `npm run build:win` erstellt einen portablen Windows-x64-Programmordner in `release/`; der gesamte Ordner muss erhalten bleiben.
+Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Repository in den gewünschten Programmordner klonen und `Start.cmd` starten. Beim ersten Start werden die festgelegten Abhängigkeiten installiert; die anschließende Verarbeitung ist offline. `Update.cmd` funktioniert im Git-Checkout sowie ab V1.3.0 im portablen Paket. Portable Version: GFX Studio schließen, Update.cmd neben der EXE ausführen. Git und Node.js ≥22 müssen verfügbar sein. Der Updater lädt den aktuellen main-Quellstand, prüft Git-Dateihashes, Installationsnachweis, Syntax und unveränderte native Abhängigkeiten, installiert nur `resources/app` und prüft den Austausch. Bei Installationsfehler wird der alte Stand zurückgeholt. Bei geändertem Electron-/Sharp-Vertrag ist ein vollständiges Paket nötig. Originale, Exporte und AppData-Einstellungen werden nicht angefasst. Keine automatische Aktualisierung. Bei einem Fehler beim späteren Programmstart muss das vollständige vorige Paket erneut installiert werden. `npm run build:win` erstellt einen portablen Windows-x64-Programmordner in `release/`; der gesamte Ordner muss erhalten bleiben.
 
 ## Arbeitsweise
 1. Bilder oder Ordner auswählen oder ins Importfeld ziehen. Unterordner optional.
@@ -49,3 +49,6 @@ Copyright RendoXar. Die öffentliche Quellcode-Lizenz ist noch nicht festgelegt.
 
 ## V1.2.1
 Dezenter, innenliegender neutraler Fokusindikator statt des doppelten cyanfarbenen Außenrahmens. Tastaturfokus bleibt sichtbar; Bildverarbeitung und Profile unverändert.
+
+## V1.3.0
+Direkter, verschiebbarer Zuschnittrahmen je Bild/Profil, ohne Ausschnittregler. Vier gruppierte Einstellungsbereiche mit kontextabhängigen Feldern. Portabler manueller Updater, keine neue Abhängigkeit.
