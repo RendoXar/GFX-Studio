@@ -14,7 +14,9 @@ Eine eigenständige Desktop-Anwendung zur lokalen Bildkonvertierung, Größenanp
 
 ## Vorschau
 
-<!-- SCREENSHOT_SLOT -->
+![GFX Studio 1.4.0 — englische Oberfläche mit visuellem Zuschnitt](docs/screenshot.webp)
+
+*Echte Electron-Oberfläche aus dem Windows-Testlauf mit synthetischem Motiv und Demo-Pfaden.*
 
 ## Funktionen
 

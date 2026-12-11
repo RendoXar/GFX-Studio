@@ -16,7 +16,9 @@ A focused, local desktop studio for image conversion, resizing, visual cropping 
 
 ## Preview
 
-<!-- SCREENSHOT_SLOT -->
+![GFX Studio 1.4.0 — English interface with visual cropping](docs/screenshot.webp)
+
+*Actual Electron renderer captured during the Windows test run, with synthetic artwork and demo paths.*
 
 ## Features
 
