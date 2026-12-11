@@ -79,7 +79,7 @@ Grenzen: statische Einzelbilder, max. 64 MiB/80 MP je Eingabe, 12.000 px je Ausg
 
 Electron · Node.js · Sharp/libvips. Eigenständiges Programm ohne Abhängigkeit von RendoXar HQ.
 
-Der eigene Quellcode steht unter [GNU GPL v3.0 only](LICENSE). Drittanbieterkomponenten behalten ihre eigenen Lizenzen ([Hinweise](desktop/THIRD-PARTY-NOTICES.md)). Die Namens- und Markenidentität berechtigt nicht dazu, Forks als offizielle RendoXar-Produkte auszugeben.
+Der eigene Quellcode steht unter [GNU GPL v3.0 only](LICENSE). Drittanbieterkomponenten behalten ihre eigenen Lizenzen ([Hinweise](desktop/THIRD-PARTY-NOTICES.md), [Quellcode- und Lizenzinformationen](THIRD-PARTY-SOURCES.md)). Die Namens- und Markenidentität berechtigt nicht dazu, Forks als offizielle RendoXar-Produkte auszugeben.
 
 Sicherheitsmeldungen: [SECURITY.md](SECURITY.md). Versionshistorie: [CHANGELOG.md](CHANGELOG.md).
 

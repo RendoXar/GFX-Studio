@@ -88,7 +88,7 @@ Electron · Node.js · Sharp/libvips. No image-processing service or AI model. T
 
 ## License and security
 
-The project's own source code is licensed under [GNU GPL v3.0 only](LICENSE). Third-party components retain their own licenses; see [third-party notices](desktop/THIRD-PARTY-NOTICES.md). The RendoXar name and branding do not grant permission to present forks as official RendoXar products.
+The project's own source code is licensed under [GNU GPL v3.0 only](LICENSE). Third-party components retain their own licenses; see [third-party notices](desktop/THIRD-PARTY-NOTICES.md) and [versioned dependency source information](THIRD-PARTY-SOURCES.md). The RendoXar name and branding do not grant permission to present forks as official RendoXar products.
 
 See [SECURITY.md](SECURITY.md) for reporting security issues and [CHANGELOG.md](CHANGELOG.md) for release history.
 
