@@ -5,7 +5,7 @@ import {resolve,dirname,basename,extname,relative,isAbsolute,join,sep} from 'nod
 
 import {inspectMetadata,standardMetadataPresent} from './metadata.mjs';
 
-export const VERSION='1.2.1';
+export const VERSION='1.3.0';
 export const LIMITS=Object.freeze({bytes:64*1024*1024,pixels:80000000,edge:12000,batch:1000,profiles:20});
 const extensions=new Set(['.jpg','.jpeg','.png','.webp','.avif','.tif','.tiff','.gif']);
 const formats=new Set(['jpeg','png','webp','avif']);
@@ -93,13 +93,13 @@ export async function readSource(path){
  if(width*height>LIMITS.pixels)throw Error('Original überschreitet 80 Megapixel.');
  return {path,bytes,meta:m,width,height,size:bytes.length,digest:hash(bytes)};
 }
-export function geometry(width,height,profile){
+export function geometry(width,height,profile,{allowInsufficient=false}={}){
  const p=validateProfile(profile),scale=Math.min(p.width/width,p.height/height,p.upscale?Infinity:1);
  if(p.mode==='inside')return {width:Math.max(1,Math.round(width*scale)),height:Math.max(1,Math.round(height*scale))};
  if(p.mode==='pad'||p.mode==='adaptive')return {width:p.width,height:p.height};
  const ratio=p.width/p.height;
  const cw=Math.min(width,Math.max(1,Math.round(height*ratio))),ch=Math.min(height,Math.max(1,Math.round(width/ratio)));
- if(!p.upscale&&(cw<p.width||ch<p.height))throw Error('Für diesen exakten Zuschnitt ist das Original zu klein. Hochskalierung erlauben oder kleinere Größe wählen.');
+ if(!allowInsufficient&&!p.upscale&&(cw<p.width||ch<p.height))throw Error('Für diesen exakten Zuschnitt ist das Original zu klein. Hochskalierung erlauben oder kleinere Größe wählen.');
  return {width:p.width,height:p.height,crop:{left:Math.round((width-cw)*p.focusX),top:Math.round((height-ch)*p.focusY),width:cw,height:ch}};
 }
 export async function encode(source,profile){
@@ -223,7 +223,7 @@ export async function convertOne(path,profiles,options){
 export async function previewImage(path,profile){
  const source=await readSource(path);
  const thumb=async bytes=>'data:image/webp;base64,'+(await sharp(bytes,{limitInputPixels:LIMITS.pixels,failOn:'warning'}).autoOrient().resize({width:900,height:700,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer()).toString('base64');
- const before=await thumb(source.bytes),base={before,sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size,sourceMetadata:inspectMetadata(source.bytes,source.meta)};
+ const before=await thumb(source.bytes),base={before,sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size,sourceMetadata:inspectMetadata(source.bytes,source.meta),geometry:geometry(source.width,source.height,profile,{allowInsufficient:true})};
  try{
   const result=await encode(source,profile);
   return {...base,after:await thumb(result.data),width:result.width,height:result.height,size:result.size,outputMetadata:result.metadata,geometry:geometry(source.width,source.height,profile)};
