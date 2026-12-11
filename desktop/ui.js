@@ -228,10 +228,10 @@ async function init(){
  $('language').onchange=()=>{if(busy)return;language=$('language').value==='en'?'en':'de';applyLanguage();showPresets();showItems();showProfiles();showEditor();if(lastResults)renderResults(lastResults);message('Bereit.');void save({language});schedule();};
  $('version').textContent='V'+state.version;$('workspace').textContent=state.settings.workspace;
  for(const k of ['move','archive','recursive']){$(k).checked=state.settings[k];$(k).onchange=()=>void save({[k]:$(k).checked})}
- $('files').onclick=()=>act(async()=>applyItems(await api.choose('files')));
+ $('files').onclick=()=>act(async()=>{await settingsQueue;applyItems(await api.choose('files'))});
  $('folder').onclick=()=>act(async()=>{await settingsQueue;applyItems(await api.choose('folder'))});
  $('clear').onclick=()=>act(async()=>{items=await api.clear();for(const k of Object.keys(names))delete names[k];for(const k of Object.keys(overrides))delete overrides[k];showItems();schedule()});
- $('workspace-pick').onclick=()=>act(async()=>{$('workspace').textContent=await api.workspace()});
+ $('workspace-pick').onclick=()=>act(async()=>{await settingsQueue;$('workspace').textContent=await api.workspace()});
  $('open-originals').onclick=()=>act(()=>api.open('originals'));$('open-export').onclick=()=>act(()=>api.open('export'));
  $('drop').onclick=()=>$('files').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('files').click()}};
  document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());

@@ -6,7 +6,9 @@ const root=resolve(import.meta.dirname,'..'),dir=readdirSync(join(root,'release'
 assert.ok(dir,'portable package missing');
 const packageRoot=join(root,'release',dir.name),app=join(packageRoot,'resources','app');
 assert.ok(existsSync(join(packageRoot,'Update.cmd')));
-assert.equal(updater.inspect(app).pkg.version,'1.3.0');
+assert.ok(existsSync(join(app,'desktop','LICENSE.txt')));
+assert.ok(existsSync(join(app,'desktop','THIRD-PARTY-NOTICES.md')));
+assert.equal(updater.inspect(app).pkg.version,'1.4.0');
 const result=updater.performUpdate(packageRoot,{checkClosed:()=>{},fetch:dest=>{for(const name of ['desktop','engine','package.json'])cpSync(join(root,name),join(dest,name),{recursive:true})}});
-assert.equal(result.updated,false);assert.equal(result.version,'1.3.0');
+assert.equal(result.updated,false);assert.equal(result.version,'1.4.0');
 console.log('PACKAGED UPDATER VERIFIED: manifest matches actual packaged files; same-version update is a no-op');

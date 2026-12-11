@@ -1,54 +1,97 @@
-# RENDOXAR // GFX STUDIO
+<div align="center">
 
-**Desktop Studio · V1.3.0** — lokale Bildkonvertierung, Größenanpassung und Mehrfachausgabe. Nachfolger des Python-WebP-Konverters; unabhängig von RendoXar HQ und Control Center. Keine Konten, Cloud, Werbung oder Telemetrie. Keine Bilddaten verlassen die Anwendung.
+<img src="docs/banner.svg" alt="RENDOXAR // GFX STUDIO — Convert. Resize. Organize." width="100%">
 
-## Start unter Windows
-Node.js 22 oder neuer (mit npm) und Git für Quellcode-Updates installieren. Repository in den gewünschten Programmordner klonen und `Start.cmd` starten. Beim ersten Start werden die festgelegten Abhängigkeiten installiert; die anschließende Verarbeitung ist offline. `Update.cmd` funktioniert im Git-Checkout sowie ab V1.3.0 im portablen Paket. Portable Version: GFX Studio schließen, Update.cmd neben der EXE ausführen. Git und Node.js ≥22 müssen verfügbar sein. Der Updater lädt den aktuellen main-Quellstand, prüft Git-Dateihashes, Installationsnachweis, Syntax und unveränderte native Abhängigkeiten, installiert nur `resources/app` und prüft den Austausch. Bei Installationsfehler wird der alte Stand zurückgeholt. Bei geändertem Electron-/Sharp-Vertrag ist ein vollständiges Paket nötig. Originale, Exporte und AppData-Einstellungen werden nicht angefasst. Keine automatische Aktualisierung. Bei einem Fehler beim späteren Programmstart muss das vollständige vorige Paket erneut installiert werden. `npm run build:win` erstellt einen portablen Windows-x64-Programmordner in `release/`; der gesamte Ordner muss erhalten bleiben.
+[English](README.md) · [Deutsch](README.de.md)
 
-## Arbeitsweise
-1. Bilder oder Ordner auswählen oder ins Importfeld ziehen. Unterordner optional.
-2. Ausgabeprofile hinzufügen (maximal 20). WebP, JPEG, PNG, AVIF; individuelle Pixelmaße, Qualität, verlustfrei bei WebP/AVIF, Metadaten optional, Seitenverhältnis-Sperre.
-3. Proportional, exakter Zuschnitt, einfarbige Auffüllung oder adaptiven Hintergrund wählen. Adaptiv erhält das vollständige Motiv und füllt freie Fläche mit einer weichgezeichneten, abgedunkelten Bildkopie. Neue Home-Profile verwenden diesen Modus; gespeicherte Profile bleiben unverändert. Keine KI oder neue Abhängigkeit. Bei neu erzeugtem Hintergrund muss die Metadatenübernahme deaktiviert sein. Bei exaktem Zuschnitt den Rahmen direkt im Originalbild verschieben, alternativ Pfeiltasten (Shift: 10 Pixel) oder Zentrieren. Der Rahmen verwendet den größtmöglichen Ausschnitt im Zielverhältnis; keine freie Größenänderung. Die Position gilt je Bild und Profil. Die Qualitätsregelung bleibt erhalten; die beiden alten Ausschnittregler entfallen. Keine Hochskalierung ohne Zustimmung; zu kleine Originale können bei exaktem Zuschnitt eine Fehlermeldung auslösen.
-4. Vorher/Nachher vergleichen. Die Dateigröße wird aus der tatsächlich kodierten Ausgabe berechnet; die visuelle Vorschau ist eine verkleinerte Darstellung. Jede Ausgabe wird aus dem Original berechnet.
-5. Arbeitsordner wählen und starten. Pro Motiv wird ein eigener Ordner erstellt. Optional Originalkopie archivieren oder Original nach erfolgreicher Prüfung verschieben. Verschieben ist standardmäßig aus und erfordert pro Auftrag eine ausdrückliche Bestätigung.
+![Windows x64](https://img.shields.io/badge/Windows-x64-315c70?style=flat-square) ![GPLv3](https://img.shields.io/badge/License-GPLv3-7960a3?style=flat-square) ![Electron](https://img.shields.io/badge/Electron-45.6.2-315c70?style=flat-square) ![Sharp](https://img.shields.io/badge/Sharp-0.35.5-315c70?style=flat-square)
 
+**Your images. Your control.**
+
+A focused, local desktop studio for image conversion, resizing, visual cropping and multi-profile exports. No cloud, no account, no telemetry.
+
+[Download / Releases](https://github.com/RendoXar/GFX-Studio/releases) · [Features](#features) · [Getting started](#getting-started) · [Changelog](CHANGELOG.md)
+
+</div>
+
+## Preview
+
+<!-- SCREENSHOT_SLOT -->
+
+## Features
+
+| | |
+|---|---|
+| **Visual crop** | Move a fixed-aspect-ratio crop frame directly on the original. Preview the actual encoded output. |
+| **Multiple output profiles** | Export up to 20 variants from each original; exact dimensions, aspect lock, quality and format controls. |
+| **Format conversion** | Read supported static JPEG, PNG, WebP, AVIF, TIFF and GIF. Export WebP, JPEG, PNG and AVIF. |
+| **Flexible resizing** | Fit proportionally, crop, pad with a color or use a dark, blurred adaptive background. No AI or default upscaling. |
+| **Metadata control** | Compare common embedded metadata before and after encoding. Metadata retention is optional and disabled by default. |
+| **Safe batch workflow** | Collision-safe motif folders, verified outputs and optional byte-identical original archive. |
+| **Portable & bilingual** | Windows x64, German/English UI, saved presets, manually initiated code-only updates. |
+
+## Getting started
+
+### Portable Windows application
+
+Download the full Windows x64 ZIP from [Releases](https://github.com/RendoXar/GFX-Studio/releases) when a release package is available. Extract the entire folder and run `RendoXar GFX Studio.exe`. No installer is required. The executable is unsigned; verify the download and publisher before running it.
+
+Select a workspace, add images or folders, choose output profiles, adjust the crop on the original and compare the preview. Start conversion only when the output meets your expectations.
+
+### Manual updates
+
+Close the app and run `Update.cmd` beside the executable (portable v1.3.0 or later). Git and Node.js 22+ are required for code-only updates. The updater retrieves the current **main** branch, checks Git hashes and the installed code manifest, rejects native dependency changes, validates syntax and swaps the application code with rollback on installation failure. It does not update automatically or modify your images, exports or AppData settings. A new complete package is needed when the runtime contract changes. For a subsequent launch failure, reinstall the previous complete package.
+
+### Build from source
+
+```powershell
+git clone https://github.com/RendoXar/GFX-Studio.git
+cd GFX-Studio
+npm install --include=optional
+npm run check
+npm test
+npm start
+# Build the complete portable Windows x64 folder:
+npm run build:win
 ```
-GFX RendoXar Studio/
-  Start.cmd
-  Update.cmd
-  engine/
-  desktop/
+
+Node.js 22+ and Git are required. The Windows build is placed in `release/`. Keep the entire packaged directory. `Start.cmd` is available for source checkouts.
+
+## Your workflow
+
+```text
+Workspace/
   01 - Originals/
-    jurassic-park-1993/
-      jurassic-park-1993-original.png
+    northbound/
+      northbound-original.png
   02 - Export/
-    jurassic-park-1993/
-      jurassic-park-1993-home-960x499.webp
-      jurassic-park-1993-filmcover-800x1200.webp
+    northbound/
+      northbound-home-960x499.webp
+      northbound-filmcover-800x1200.webp
 ```
 
-Der optionale Motivname gilt für das ausgewählte Bild. Sonst wird der Dateiname bereinigt. Kollidierende Namen erhalten -v002, -v003 usw. Keine vorhandene Datei wird überschrieben. Dateinamen verwenden die tatsächlichen Ausgabemaße, auch bei proportionaler Skalierung.
+The optional archive is byte-identical to the source. Moving originals is disabled by default and requires explicit confirmation per job. Only after every output and the archive copy are verified is the source removed. Name collisions receive a version suffix; existing files are not overwritten. The output filenames contain actual dimensions.
 
-## Metadaten-Analyse
-Die einklappbare Analyse vergleicht das Original mit der wirklich kodierten Ausgabe (nicht dem Vorschaubild). Erkannt werden EXIF, GPS-Hinweise, XMP, IPTC, Textfelder, Software-/Prompt-Hinweise und ICC-Profile. JPEG, PNG und WebP werden zusätzlich auf mögliche Herkunftscontainer geprüft. Dies ist keine C2PA-Signaturprüfung oder KI-Erkennung; andere Formate und pixelbasierte Wasserzeichen werden nicht auf Herkunft untersucht. Keine Rohwerte oder eingebetteten Texte gelangen in die Oberfläche. Die bisherige Metadatenoption bleibt unverändert; Standard ist Neukodierung ohne Übernahme gewöhnlicher Metadaten, Restbefunde werden angezeigt. Das Originalarchiv bleibt byteidentisch.
+## Privacy and limitations
 
-## Sicherheit
-- Statische Einzelbilder, max. 64 MiB / 80 Megapixel pro Eingabe, max. 12.000 px pro Ausgabeseite / 80 Megapixel, max. 1000 Bilder je Auftrag.
-- Eingabeverknüpfungen werden übersprungen. Ausgabeordner werden exklusiv reserviert.
-- Kodierung, Dekodierung, Abmessungen und SHA-256 der geschriebenen Dateien werden geprüft.
-- Verschieben erfolgt erst nach vollständiger Ausgabe und byteidentischer Archivkopie; bei Fehler verbleibt die Quelle. Bei einer Störung des Verschiebens verbleiben Kopie und Export. Originale im verwalteten Archiv oder Export werden nicht verschoben.
-- Profile und Arbeitsordner werden lokal im Electron-Anwendungsdatenordner gespeichert. Keine automatische Löschung, keine Hintergrundroutine. Abbruch nach dem aktuellen Bild.
-- Renderer: Sandbox, Context Isolation, schmale IPC-Schnittstelle, gesperrte Web-Navigation, keine Netzwerkzugriffe der Oberfläche.
-- Die alte Python-Version bleibt über die Git-Historie erreichbar.
+Image processing and profile settings are local. The renderer is sandboxed with context isolation and blocked web navigation/network requests. The explicit updater requires internet access; external GitHub and badge links in this README are not application services.
 
-## Entwicklung
-`npm install --include=optional`, `npm run check`, `npm test`, `npm start`. Bildverarbeitung mit Sharp/libvips. Keine Kopplung an das Homepage-Repository. RendoXar-Profile sind mitgelieferte, lokal editierbare Vorlagen.
+Metadata inspection detects common EXIF, GPS, XMP, IPTC, text, software/prompt and ICC indicators, plus some provenance-container hints. It does not verify C2PA signatures, infer AI authorship, detect pixel watermarks or guarantee removal of every possible embedded identifier. An adaptive background may require disabling metadata retention. Exact crops may require a smaller target or explicitly allowed upscaling.
 
-## Lizenz
-Copyright RendoXar. Die öffentliche Quellcode-Lizenz ist noch nicht festgelegt. Die Abhängigkeiten behalten ihre jeweiligen Lizenzen.
+Limits: single-frame images; up to 64 MiB/80 MP per input, 12,000 px per output edge/80 MP, 1,000 inputs per batch and 20 profiles.
 
-## V1.2.1
-Dezenter, innenliegender neutraler Fokusindikator statt des doppelten cyanfarbenen Außenrahmens. Tastaturfokus bleibt sichtbar; Bildverarbeitung und Profile unverändert.
+## Technology
 
-## V1.3.0
-Direkter, verschiebbarer Zuschnittrahmen je Bild/Profil, ohne Ausschnittregler. Vier gruppierte Einstellungsbereiche mit kontextabhängigen Feldern. Portabler manueller Updater, keine neue Abhängigkeit.
+Electron · Node.js · Sharp/libvips. No image-processing service or AI model. The project is standalone and independent of RendoXar HQ.
+
+## License and security
+
+The project's own source code is licensed under [GNU GPL v3.0 only](LICENSE). Third-party components retain their own licenses; see [third-party notices](desktop/THIRD-PARTY-NOTICES.md). The RendoXar name and branding do not grant permission to present forks as official RendoXar products.
+
+See [SECURITY.md](SECURITY.md) for reporting security issues and [CHANGELOG.md](CHANGELOG.md) for release history.
+
+<div align="center">
+
+**RENDOXAR // DESKTOP STUDIO**
+
+</div>
