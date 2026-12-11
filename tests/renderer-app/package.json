@@ -1,0 +1,6 @@
+{
+  "name": "gfx-renderer-test",
+  "private": true,
+  "type": "module",
+  "main": "../renderer-smoke.mjs"
+}

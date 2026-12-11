@@ -84,16 +84,16 @@ function resetPreview(text='Bereit'){
 }
 function schedule(keepCrop=false){
  if(!keepCrop)clearCrop();revision++;previewAgain=true;clearTimeout(timer);if(!keepCrop)renderMetadata(null,null);
- if(busy)return;
+ updateButtons();if(busy)return;
  timer=setTimeout(()=>void refreshPreview(),180);
 }
 async function refreshPreview(){
  if(busy||previewRunning)return;
  previewAgain=false;
  const p=profiles[active],id=selected,rev=revision;
- if(!p||!id){resetPreview();return}
- if(!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<1||p.height<1){resetPreview('Pixelgröße eingeben');return}
- previewRunning=true;$('preview-state').textContent='Berechne echte Ausgabe …';
+ if(!p||!id){resetPreview();updateButtons();return}
+ if(!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<1||p.height<1){resetPreview('Pixelgröße eingeben');updateButtons();return}
+ previewRunning=true;updateButtons();$('preview-state').textContent='Berechne echte Ausgabe …';
  try{
   const result=await api.preview(id,{...p,...focusFor(p)});
   if(rev!==revision||busy)return;
@@ -110,7 +110,7 @@ async function refreshPreview(){
  finally{previewRunning=false;if(previewAgain&&!busy)void refreshPreview();updateButtons()}
 }
 function updateButtons(){
- $('run').disabled=busy||!items.length||!profiles.length||previewRunning;
+ $('run').disabled=busy||!items.length||!profiles.length||previewRunning||previewAgain;
  $('cancel').disabled=!busy;
 }
 function showItems(){
@@ -199,7 +199,7 @@ function renderResults(r){
 async function run(){
  if(busy)return;
  if(new Set(profiles.map(p=>slug(p.name))).size!==profiles.length){message('Profilnamen müssen eindeutig sein.',true);return}
- if(previewRunning){message('Vorschau wird noch berechnet.');return}
+ if(previewRunning||previewAgain){message('Vorschau wird noch berechnet.');return}
  clearTimeout(timer);revision++;previewAgain=false;await settingsQueue;
  setBusy(true);$('progress').max=items.length;$('progress').value=0;
  try{
