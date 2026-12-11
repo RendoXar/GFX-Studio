@@ -97,7 +97,7 @@ async function refreshPreview(){
  try{
   const result=await api.preview(id,{...p,...focusFor(p)});
   if(rev!==revision||busy)return;
-  if(!drag&&(!cropView||cropView.id!==id||cropView.profile!==slug(p.name))){showCanvas('before',result.before);showCrop(result,id,p)}
+  if(!drag&&(!cropView||cropView.id!==id||cropView.profile!==slug(p.name)||cropView.sw!==result.sourceWidth||cropView.sh!==result.sourceHeight)){showCanvas('before',result.before);showCrop(result,id,p)}
   showCanvas('after',result.after,result.error||'Keine Ausgabe');renderMetadata(result.sourceMetadata,result.outputMetadata);
   $('before-meta').textContent=result.sourceWidth+' × '+result.sourceHeight+' px';
   $('original-size').textContent=fmt(result.sourceSize);$('output-size').textContent=fmt(result.size);
@@ -135,7 +135,7 @@ function showProfiles(){
   const row=node('div',undefined,'entry'+(i===active?' active':'')),b=node('button',p.name);
   b.append(node('small',p.width+' × '+p.height+' · '+p.format.toUpperCase()+(p.format==='png'?'':p.lossless&&['webp','avif'].includes(p.format)?' · Lossless':' · Q'+p.quality)));b.disabled=busy;
   b.onclick=()=>{active=i;showProfiles();showEditor();schedule()};
-  const x=node('button','×','remove');x.disabled=busy;x.title='Ausgabeprofil entfernen';x.onclick=()=>{profiles.splice(i,1);active=Math.max(0,Math.min(active,profiles.length-1));showProfiles();showEditor();void saveProfiles();schedule()};
+  const x=node('button','×','remove');x.disabled=busy;x.title='Ausgabeprofil entfernen';x.onclick=()=>{for(const row of Object.values(overrides))delete row[slug(p.name)];profiles.splice(i,1);active=Math.max(0,Math.min(active,profiles.length-1));showProfiles();showEditor();void saveProfiles();schedule()};
   row.append(b,x);$('profiles').append(row);
  });updateButtons();
 }
@@ -160,7 +160,7 @@ function showEditor(){
 function updateProfile(key){
  const p=profiles[active];if(!p||busy)return;
  if(key==='profile-name'){
-  const old=slug(p.name);p.name=slug($(key).value);$(key).value=p.name;
+  const old=slug(p.name),next=slug($(key).value);if(profiles.some(x=>x!==p&&slug(x.name)===next)){$(key).value=p.name;message('Profilnamen müssen eindeutig sein.',true);return}p.name=next;$(key).value=p.name;
   for(const row of Object.values(overrides))if(row[old]){row[p.name]=row[old];if(old!==p.name)delete row[old]}
  }else if(key==='width'||key==='height'){
   const val=Number($(key).value);if(!Number.isSafeInteger(val)||val<1||val>12000){$(key).value=p[key];message('Pixelgröße: 1–12000.',true);return}

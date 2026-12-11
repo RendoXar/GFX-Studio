@@ -1,0 +1,36 @@
+name: GFX Studio 1.3.0 verification
+on:
+  push:
+    branches:
+      - feature/gfx-1.3
+    paths:
+      - '.github/workflows/verify-1.3.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: npm install --include=optional
+      - run: npm run check
+      - run: npm test
+      - name: Electron crop renderer
+        shell: pwsh
+        run: |
+          & node_modules/.bin/electron.cmd tests/renderer-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: npm run build:win
+      - run: node tests/packaged-update-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RendoXar-GFX-Studio-1.3.0-win-x64
+          path: release/
+          if-no-files-found: error
+          retention-days: 7

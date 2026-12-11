@@ -226,6 +226,6 @@ export async function previewImage(path,profile){
  const before=await thumb(source.bytes),base={before,sourceWidth:source.width,sourceHeight:source.height,sourceSize:source.size,sourceMetadata:inspectMetadata(source.bytes,source.meta),geometry:geometry(source.width,source.height,profile,{allowInsufficient:true})};
  try{
   const result=await encode(source,profile);
-  return {...base,after:await thumb(result.data),width:result.width,height:result.height,size:result.size,outputMetadata:result.metadata,geometry:geometry(source.width,source.height,profile)};
+  return {...base,after:await thumb(result.data),width:result.width,height:result.height,size:result.size,outputMetadata:result.metadata};
  }catch(e){return {...base,error:e.message}}
 }

@@ -68,8 +68,8 @@ function assertClosed(){
  const output=run(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH']);
  if(output.split(/\r?\n/).some(l=>l.toLowerCase().startsWith('"'+EXE.toLowerCase()+'"')))throw Error('GFX Studio zuerst vollstaendig schliessen.');
 }
-function fetchSource(dest){
- run('git',['clone','--depth','1','--no-tags','--single-branch','--branch','main','--config','core.autocrlf=false','--',REMOTE,dest]);
+function fetchSource(dest,remote=REMOTE){
+ run('git',['clone','--depth','1','--no-tags','--single-branch','--branch','main','--config','core.autocrlf=false','--',remote,dest]);
  const entries=run('git',['ls-tree','-r','-z','HEAD','--','desktop','engine','package.json'],dest).split('\0').filter(Boolean),files=[];
  for(const entry of entries){
   const m=/^100(?:644|755) blob ([a-f0-9]{40})\t((?:desktop|engine)\/[a-zA-Z0-9_./-]+|package\.json)$/.exec(entry);
@@ -86,6 +86,7 @@ function semver(v){
 }
 function older(a,b){const x=semver(a),y=semver(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]<y[i]}return false}
 function performUpdate(root,{fetch=fetchSource,checkClosed=assertClosed,rename=fs.renameSync,log=console.log}={}){
+ if(Number(process.versions.node.split('.')[0])<22)throw Error('Node.js 22 oder neuer erforderlich.');
  root=path.resolve(root);noLinks(root);regular(path.join(root,EXE));
  const resources=path.join(root,'resources');regular(resources,true);
  const app=path.join(resources,'app'),work=path.join(resources,'.rx-gfx-update'),source=path.join(work,'source'),next=path.join(work,'next'),previous=path.join(work,'previous');
@@ -123,7 +124,7 @@ function performUpdate(root,{fetch=fetchSource,checkClosed=assertClosed,rename=f
   if(!preserve){try{fs.rmSync(work,{recursive:true,force:true,maxRetries:3,retryDelay:100})}catch(e){log('Temporaeren Updateordner manuell pruefen: '+work+' ('+e.message+')')}}
  }
 }
-module.exports={runtimeFor,packagedPackage,createManifest,performUpdate};
+module.exports={runtimeFor,packagedPackage,createManifest,performUpdate,fetchSource,inspect};
 if(require.main===module){
  try{performUpdate(process.argv[2]||'')}catch(e){console.error('RENDOXAR: '+e.message);process.exitCode=1}
 }
