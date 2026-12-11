@@ -1,4 +1,4 @@
-name: GFX Studio 1.3.0 verification - Electron ESM startup
+name: GFX Studio 1.3.0 verification - canonical packaged manifest
 on:
   push:
     branches:

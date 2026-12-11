@@ -11,7 +11,7 @@ try{
  const pkg=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
  const runtime=updater.runtimeFor(pkg);
  await writeFile(join(temp,'package.json'),JSON.stringify(updater.packagedPackage(pkg),null,2));
- updater.createManifest(temp,runtime);
+ const expected=updater.createManifest(temp,runtime);
  // Copy only the installed production dependency graph (including native optional packages).
  const seen=new Set();
  async function dependency(name,optional=false){
@@ -25,6 +25,16 @@ try{
  }
  await dependency('sharp');
  const output=await packager({dir:temp,name:'RendoXar GFX Studio',platform:'win32',arch:'x64',electronVersion:'45.6.2',out:resolve(root,'release'),overwrite:true,asar:false,prune:false});
- for(const dir of output)await cp(join(root,'Update.cmd'),join(dir,'Update.cmd'));
+ for(const dir of output){
+  const installed=join(dir,'resources','app');
+  // Electron Packager can reserialize package.json. Normalize it to the
+  // same bytes used for a source-only update, then verify every code file.
+  await writeFile(join(installed,'package.json'),JSON.stringify(updater.packagedPackage(pkg),null,2));
+  const actual=updater.createManifest(installed,runtime);
+  const mismatch=[...new Set([...Object.keys(expected.files),...Object.keys(actual.files)])].filter(k=>expected.files[k]!==actual.files[k]);
+  if(mismatch.length)throw Error('Packaged code differs from source: '+mismatch.join(', '));
+  updater.inspect(installed);
+  await cp(join(root,'Update.cmd'),join(dir,'Update.cmd'));
+ }
  console.log(output.join('\n'));
 }finally{await rm(temp,{recursive:true,force:true})}
