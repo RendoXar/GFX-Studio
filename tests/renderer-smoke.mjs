@@ -29,13 +29,13 @@ async function run(){
  // Dispatch pointer events in the real SVG coordinate system; emulate pointer capture
  // only because these events are synthetic rather than OS mouse events.
  await js("(()=>{const s=document.querySelector('.crop-overlay');s.setPointerCapture=()=>{};s.hasPointerCapture=()=>false;const m=s.getScreenCTM();const emit=(type,x,y)=>{const p=new DOMPoint(x,y).matrixTransform(m);s.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,button:0,clientX:p.x,clientY:p.y}))};emit('pointerdown',416,624);emit('pointermove',416,1248);emit('pointerup',416,1248)})()");
- await waitFor("Number(document.querySelector('.crop-frame').getAttribute('y'))===815 && !document.getElementById('run').disabled");
- assert.equal(last.p.focusY,1);assert.equal(geometry(832,1248,validateProfile(last.p)).crop.top,815);
+ await waitFor("Number(document.querySelector('.crop-frame').getAttribute('y'))===816 && !document.getElementById('run').disabled");
+ assert.equal(last.p.focusY,1);assert.equal(geometry(832,1248,validateProfile(last.p)).crop.top,816);
  // Check independent crop positions for the second source and film profile.
  await js("document.querySelectorAll('#sources .entry>button:first-child')[1].click()");
  await waitFor("Number(document.querySelector('.crop-frame')?.getAttribute('y'))===408 && !document.getElementById('run').disabled");
  await js("document.querySelectorAll('#sources .entry>button:first-child')[0].click()");
- await waitFor("Number(document.querySelector('.crop-frame')?.getAttribute('y'))===815 && !document.getElementById('run').disabled");
+ await waitFor("Number(document.querySelector('.crop-frame')?.getAttribute('y'))===816 && !document.getElementById('run').disabled");
  await js("document.querySelectorAll('#profiles .entry>button:first-child')[1].click()");
  await waitFor("Number(document.querySelector('.crop-frame')?.getAttribute('height'))===1248 && !document.getElementById('run').disabled");
  await js("document.getElementById('format').value='png';document.getElementById('format').dispatchEvent(new Event('change'))");
@@ -43,7 +43,7 @@ async function run(){
  await js("document.getElementById('mode').value='inside';document.getElementById('mode').dispatchEvent(new Event('change'))");
  await waitFor("!document.querySelector('.crop-overlay') && !document.getElementById('run').disabled");
  await js("document.querySelectorAll('#profiles .entry>button:first-child')[0].click()");
- await waitFor("Number(document.querySelector('.crop-frame')?.getAttribute('y'))===815 && !document.getElementById('run').disabled");
+ await waitFor("Number(document.querySelector('.crop-frame')?.getAttribute('y'))===816 && !document.getElementById('run').disabled");
  await js("document.getElementById('run').click()");
  for(let i=0;i<100&&!request;i++)await sleep(50);
  assert.equal(request.overrides.a.home.focusY,1);assert.equal(request.profiles.length,2);

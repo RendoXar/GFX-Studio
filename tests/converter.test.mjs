@@ -104,6 +104,6 @@ test('Adaptive background preserves complete foreground at exact output dimensio
 test('Crop frame geometry also available for a too-small original without enabling upscaling',()=>{
  const profile=p('home',960,499,'crop','webp',{focusX:0,focusY:1});
  const g=geometry(832,1248,profile,{allowInsufficient:true});
- assert.deepEqual(g.crop,{left:0,top:815,width:832,height:433});
+ assert.deepEqual(g.crop,{left:0,top:816,width:832,height:432});
  assert.throws(()=>geometry(832,1248,profile),/zu klein/);
 });

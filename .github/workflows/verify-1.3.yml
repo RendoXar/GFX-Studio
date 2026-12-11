@@ -1,4 +1,4 @@
-name: GFX Studio 1.3.0 verification
+name: GFX Studio 1.3.0 verification - exact crop rounding
 on:
   push:
     branches:
